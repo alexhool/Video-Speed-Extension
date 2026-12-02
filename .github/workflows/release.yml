@@ -1,0 +1,35 @@
+# Builds the extension and attaches it to a GitHub release
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check version
+        run: test "v$(jq -r .version src/manifest.json)" = "$GITHUB_REF_NAME"
+
+      - name: Add license
+        run: cp LICENSE src/
+
+      - name: Build
+        run: cd src && zip -r "../video-speed-control-$GITHUB_REF_NAME.zip" .
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          CHANGES=$(git tag -l --format='%(contents:body)' "$GITHUB_REF_NAME")
+          GENERATED=$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$GITHUB_REF_NAME" --jq .body)
+          GENERATED=$(printf '%s\n' "$GENERATED" | cat -s | sed 's/^\*\*Full Changelog\*\*/<br>\n\n&/')
+          NOTES=$'## Changes\n\n'"$CHANGES"$'\n\n'"$GENERATED"
+          gh release create "$GITHUB_REF_NAME" "video-speed-control-$GITHUB_REF_NAME.zip" --title "Video Speed Control $GITHUB_REF_NAME" --notes "$NOTES"

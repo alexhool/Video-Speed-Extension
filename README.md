@@ -4,9 +4,9 @@ Chrome extension that changes the speed of any video
 
 ## Install
 
-1. Download or clone this repo
+1. Download the `.zip` from [Releases](https://github.com/alexhool/Video-Speed-Extension/releases/latest) and unzip it
 2. Turn on Developer mode in `chrome://extensions`
-3. Click Load unpacked and select the [`src`](src) folder
+3. Click Load unpacked and select the unzipped folder
 
 ## Settings
 
