@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Video Speed Control",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Changes the speed of any video",
   "permissions": ["storage"],
   "icons": {
