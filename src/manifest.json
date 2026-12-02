@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Video Speed Control",
+  "version": "1.0.0",
+  "description": "Changes the speed of any video",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "all_frames": true,
+      "run_at": "document_start",
+      "js": ["settings.js", "content.js"]
+    }
+  ]
+}

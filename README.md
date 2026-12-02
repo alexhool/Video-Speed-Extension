@@ -1,0 +1,28 @@
+# Video Speed Control
+
+Chrome extension that changes the speed of any video
+
+## Install
+
+1. Download or clone this repo
+2. Turn on Developer mode in `chrome://extensions`
+3. Click Load unpacked and select the [`src`](src) folder
+
+## Settings
+
+In the extension's popup:
+
+- `Increase speed`, `Decrease speed`, `Reset speed`: click, then press a key, Esc cancels. Defaults are `]`, `[` and `\`
+- `Speed step`: speed change per key press
+- `Remember speed`: new videos start at the last speed instead of the site's default
+- `Always show speed`: keeps the speed on the video instead of showing it after each change
+
+## Notes
+
+- Keys change the playing video, or the largest one if none is playing
+- Keys do nothing while typing or with Ctrl, Alt or Meta held
+- Embedded players need a click inside them first
+
+## License
+
+GPL-3.0-or-later

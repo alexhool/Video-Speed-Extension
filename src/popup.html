@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Video Speed Control</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script src="settings.js" defer></script>
+    <script src="popup.js" defer></script>
+  </head>
+  <body>
+    <h2>Keys</h2>
+    <label>Increase speed <button id="fasterKey" class="key"></button></label>
+    <label>Decrease speed <button id="slowerKey" class="key"></button></label>
+    <label>Reset speed <button id="resetKey" class="key"></button></label>
+    <h2>Options</h2>
+    <label>
+      Speed step
+      <input id="step" type="number" min="0.1" step="0.05" required />
+    </label>
+    <label>Remember speed <input id="rememberSpeed" type="checkbox" /></label>
+    <label>Always show speed <input id="alwaysShow" type="checkbox" /></label>
+  </body>
+</html>
