@@ -21,6 +21,7 @@ let layout = null;
 let recording = null;
 
 function keyName(code) {
+  if (!code) return 'None';
   if (layout.has(code)) return layout.get(code).toUpperCase();
   return KEY_NAMES[code] ?? code.replace('Numpad', 'Num ');
 }
@@ -42,10 +43,15 @@ async function load() {
 
 for (const button of keyButtons) {
   button.addEventListener('click', () => {
-    if (recording) showKey(recording, recording.dataset.code);
     recording = button;
     button.classList.add('recording');
     button.textContent = '…';
+  });
+  // Clicking away cancels
+  button.addEventListener('blur', () => {
+    if (recording !== button) return;
+    showKey(button, button.dataset.code);
+    recording = null;
   });
 }
 
@@ -55,10 +61,16 @@ for (const checkbox of checkboxes) {
   });
 }
 
-stepInput.addEventListener('change', () => {
-  if (stepInput.checkValidity()) {
-    chrome.storage.local.set({ step: stepInput.valueAsNumber });
+// Empty snaps back, too low becomes the minimum
+stepInput.addEventListener('change', async () => {
+  if (Number.isNaN(stepInput.valueAsNumber)) {
+    const { step } = await chrome.storage.local.get({ step: DEFAULTS.step });
+    stepInput.value = step;
+    return;
   }
+  const step = Math.max(stepInput.valueAsNumber, Number(stepInput.min));
+  stepInput.value = step;
+  chrome.storage.local.set({ step });
 });
 
 // Esc cancels
@@ -66,7 +78,16 @@ document.addEventListener('keydown', (event) => {
   if (!recording || MODIFIERS.includes(event.key)) return;
   event.preventDefault();
   const code = event.key === 'Escape' ? recording.dataset.code : event.code;
-  chrome.storage.local.set({ [recording.id]: code });
+  const changes = { [recording.id]: code };
+  // A key taken from another action leaves that action unbound
+  const other = keyButtons.find(
+    (button) => button !== recording && button.dataset.code === code
+  );
+  if (other) {
+    changes[other.id] = '';
+    showKey(other, '');
+  }
+  chrome.storage.local.set(changes);
   showKey(recording, code);
   recording.blur();
   recording = null;

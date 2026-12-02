@@ -4,7 +4,12 @@ const FLASH_TIME = 1000; // [ms]
 const PANEL_STYLE = `
   :host {
     position: fixed;
-    z-index: 2147483647;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
     translate: -100% 0;
     pointer-events: none;
   }
@@ -22,6 +27,8 @@ let host = null;
 let panel = null;
 let hideTimer = 0;
 let frame = 0;
+// Source each video last got the remembered speed for
+const appliedSource = new WeakMap();
 
 function area(element) {
   const rect = element.getBoundingClientRect();
@@ -50,6 +57,7 @@ function isTyping(event) {
 
 function createPanel() {
   host = document.createElement('video-speed-control');
+  host.popover = 'manual';
   const shadow = host.attachShadow({ mode: 'closed' });
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(PANEL_STYLE);
@@ -58,14 +66,16 @@ function createPanel() {
   shadow.append(panel);
 }
 
-// Follows the video, including into fullscreen
+// Follows the video above fullscreen content
 function place() {
   if (!video.isConnected) {
     hide();
     return;
   }
-  const container = document.fullscreenElement ?? document.documentElement;
-  if (host.parentNode !== container) container.append(host);
+  if (!host.matches(':popover-open')) {
+    document.documentElement.append(host);
+    host.showPopover();
+  }
   const rect = video.getBoundingClientRect();
   host.hidden = rect.width === 0;
   host.style.top = `${rect.top}px`;
@@ -95,7 +105,8 @@ function nextSpeed(code, speed) {
 
 function setSpeed(target, speed) {
   const rounded = Math.round(speed * 100) / 100;
-  target.playbackRate = Math.min(Math.max(rounded, settings.step), MAX_SPEED);
+  const minSpeed = Math.min(settings.step, 1);
+  target.playbackRate = Math.min(Math.max(rounded, minSpeed), MAX_SPEED);
   chrome.storage.local.set({ speed: target.playbackRate });
   video = target;
   show();
@@ -116,8 +127,9 @@ window.addEventListener(
   'keydown',
   (event) => {
     const keys = [settings.fasterKey, settings.slowerKey, settings.resetKey];
+    if (!event.code || !keys.includes(event.code)) return;
     const hasModifier = event.ctrlKey || event.altKey || event.metaKey;
-    if (!keys.includes(event.code) || hasModifier || isTyping(event)) return;
+    if (hasModifier || isTyping(event)) return;
     const target = findVideo();
     if (!target) return;
     event.preventDefault();
@@ -130,13 +142,23 @@ window.addEventListener(
 document.addEventListener(
   'play',
   (event) => {
-    if (!(event.target instanceof HTMLVideoElement)) return;
-    if (settings.rememberSpeed) event.target.playbackRate = settings.speed;
-    video = event.target;
+    const target = event.target;
+    if (!(target instanceof HTMLVideoElement)) return;
+    const isNewSource = appliedSource.get(target) !== target.currentSrc;
+    if (settings.rememberSpeed && isNewSource) {
+      target.playbackRate = settings.speed;
+      appliedSource.set(target, target.currentSrc);
+    }
+    video = target;
     if (settings.alwaysShow) show();
   },
   true
 );
+
+// Reopens above the new fullscreen element on the next frame
+document.addEventListener('fullscreenchange', () => {
+  if (host?.matches(':popover-open')) host.hidePopover();
+});
 
 // Speed changes from the site's own controls
 document.addEventListener(

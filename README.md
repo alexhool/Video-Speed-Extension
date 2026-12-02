@@ -14,7 +14,7 @@ In the extension's popup:
 
 - `Increase speed`, `Decrease speed`, `Reset speed`: click, then press a key, Esc cancels. Defaults are `]`, `[` and `\`
 - `Speed step`: speed change per key press
-- `Remember speed`: new videos start at the last speed instead of the site's default
+- `Remember speed`: new videos start at the last speed set with the extension instead of the site's default
 - `Always show speed`: keeps the speed on the video instead of showing it after each change
 
 ## Notes
